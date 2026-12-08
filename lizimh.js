@@ -21,7 +21,7 @@
 class Lizimh extends ComicSource {
     name = "栗子漫画"
     key = "lizimh"
-    version = "1.0.0"
+    version = "1.0.1"
     minAppVersion = "1.4.0"
     url = "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/lizimh.js"
 

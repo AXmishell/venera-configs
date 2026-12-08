@@ -3,8 +3,8 @@
         "name": "栗子漫画",
         "fileName": "lizimh.js",
         "key": "lizimh",
-        "version": "1.0.0",
-        "description": "章节图片按封面目录探测，遇到加载不动的问题，去栗子APP看广告"
+        "version": "1.0.1",
+        "description": "章节图片按封面目录探测，遇到加载不动的问题，在栗子APP看广告解除限制"
     },
     {
         "name": "拷贝漫画",

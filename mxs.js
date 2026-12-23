@@ -1,10 +1,20 @@
 class MXS extends ComicSource {
+  // 统一请求头 (防封: 模拟真实浏览器, Referer 跟随域名设置)
+  get webHeaders() {
+    return {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+      "Referer": this.baseUrl + "/",
+      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+      "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+    };
+  }
+
     // 漫画源基本信息
     name = "漫小肆";
     key = "mxs";
-    version = "1.0.0";
+    version = "1.0.2";
     minAppVersion = "1.5.0";
-    url = "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/mxs.js";
+    url = "https://cdn.jsdelivr.net/gh/Souitou-iop/venerax-configs-enhanced@main/mxs.js";
 
     // 漫画源设置项
     settings = {
@@ -23,7 +33,7 @@ class MXS extends ComicSource {
             ],
             default: "https://www.mxshm.top"
         },
-        
+
         // 域名检测功能
         domainCheck: {
             title: "检测当前域名",
@@ -33,13 +43,13 @@ class MXS extends ComicSource {
                 const currentDomain = this.loadSetting("domains");
                 const startTime = Date.now();
                 let isCompleted = false;
-                
+
                 // 显示加载对话框
                 const loadingId = UI.showLoading(() => {
                     UI.showMessage("检测已取消");
                     isCompleted = true;
                 });
-                
+
                 // 10秒超时检测
                 setTimeout(() => {
                     if (!isCompleted) {
@@ -48,9 +58,9 @@ class MXS extends ComicSource {
                         isCompleted = true;
                     }
                 }, 10000);
-                
+
                 // 测试网络连接
-                Network.get(currentDomain).then(res => {
+                Network.get(currentDomain, this.webHeaders).then(res => {
                     if (isCompleted) return;
                     const delay = Date.now() - startTime;
                     UI.cancelLoading(loadingId);
@@ -74,16 +84,16 @@ class MXS extends ComicSource {
     // 解析普通漫画列表
     parseComicList(items) {
         const comics = [];
-        
+
         for (let item of items) {
             // 提取漫画ID
             const linkElem = item.querySelector("a[href^='/book/']");
             const id = linkElem.attributes.href.split("/").pop();
-            
+
             // 提取标题和作者
             const title = item.querySelector(".title a")?.text?.trim();
             const author = item.querySelector("span a")?.text?.trim();
-            
+
             // 提取描述信息
             const description = item.querySelector(".chapter")?.text?.replace(/^更新/, "")?.replace(/\s+/g, " ")?.trim() || item.querySelector(".zl")?.text?.trim();
 
@@ -98,19 +108,19 @@ class MXS extends ComicSource {
                 }));
             }
         }
-        
+
         return comics;
     }
 
     // 解析热门漫画列表
     parseHotComicList(items) {
         const comics = [];
-        
+
         for (let item of items) {
             // 提取漫画ID
             const linkElem = item.querySelector(".cover a[href^='/book/']");
             const id = linkElem.attributes.href.split("/").pop();
-            
+
             // 提取标题、作者和点击量
             const title = item.querySelector(".info .title a")?.text?.trim();
             const author = item.querySelector(".info .desc")?.text?.trim();
@@ -135,14 +145,14 @@ class MXS extends ComicSource {
                 }));
             }
         }
-        
+
         return comics;
     }
 
     // 解析评论列表
     parseCommentList(items) {
         const comments = [];
-        
+
         for (let item of items) {
             // 提取评论信息
             const userName = item.querySelector(".title")?.text?.trim();
@@ -160,7 +170,7 @@ class MXS extends ComicSource {
                 }));
             }
         }
-        
+
         return comments;
     }
 
@@ -169,11 +179,11 @@ class MXS extends ComicSource {
         const res = await Network.get(url, {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
         });
-        
+
         if (res.status !== 200) {
             throw `请求失败: ${res.status}`;
         }
-        
+
         return new HtmlDocument(res.body);
     }
 
@@ -200,7 +210,7 @@ class MXS extends ComicSource {
                     title: "热门漫画",
                     comics: this.parseHotComicList(doc.querySelectorAll(".index-original .index-original-list li")),
                     viewMore: {
-                        page: "category", 
+                        page: "category",
                         attributes: { category: "排行榜" }
                     }
                 };
@@ -236,7 +246,7 @@ class MXS extends ComicSource {
                 type: "fixed",
                 categories: [
                     "都市", "校园", "青春", "性感", "长腿", "多人", "御姐", "巨乳",
-                    "新婚", "媳妇", "暧昧", "清纯", "调教", "少妇", "风骚", "同居", 
+                    "新婚", "媳妇", "暧昧", "清纯", "调教", "少妇", "风骚", "同居",
                     "淫乱", "好友", "女神", "诱惑", "偷情", "出轨", "正妹", "家教"
                 ],
                 itemType: "category"
@@ -270,7 +280,7 @@ class MXS extends ComicSource {
                 const selectedRank = options[0] || "new";
                 const rankMapping = {
                     "new": "新书榜",
-                    "popular": "人气榜", 
+                    "popular": "人气榜",
                     "end": "完结榜",
                     "recommend": "推荐榜"
                 };
@@ -328,7 +338,7 @@ class MXS extends ComicSource {
                 return [{
                     options: [
                         "new-新书榜",
-                        "popular-人气榜", 
+                        "popular-人气榜",
                         "end-完结榜",
                         "recommend-推荐榜"
                     ]
@@ -339,7 +349,7 @@ class MXS extends ComicSource {
                         label: "地区",
                         options: [
                             "-全部",
-                            "1-韩国", 
+                            "1-韩国",
                             "2-日本",
                             "3-台湾"
                         ]
@@ -364,7 +374,7 @@ class MXS extends ComicSource {
             const url = `${this.baseUrl}/search?keyword=${encodeURIComponent(keyword)}`;
             const doc = await this.fetchDocument(url);
             const comics = this.parseComicList(doc.querySelectorAll(".mh-item"));
-            
+
             doc.dispose();
             return {
                 comics: comics,
@@ -435,7 +445,7 @@ class MXS extends ComicSource {
             const recommend = this.parseComicList(doc.querySelectorAll(".index-manga .mh-item"));
 
             doc.dispose();
-            
+
             // 创建并返回漫画详情对象
             return new ComicDetails({
                 title: title,
@@ -468,6 +478,7 @@ class MXS extends ComicSource {
             const imageElems = doc.querySelectorAll("img.lazy");
             for (let img of imageElems) {
                 const src = img.attributes?.["data-original"];
+                if (!src) continue;
                 const image = src.replace(/https?:\/\/[^\/]+/, this.baseUrl);
                 if (image) images.push(image);
             }

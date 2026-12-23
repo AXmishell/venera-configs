@@ -1,218 +1,142 @@
 /** @type {import('./_venera_.js')} */
-// 知音漫客 (m.zymk.cn)
-// 图源参考: yckceo 异次元图源 id=713（H006 解密后规则, 站点已改为 SPA + API）
-class ZhiYinManKe extends ComicSource {
+
+/**
+ * 知音漫客 (m.zymk.cn) —— 正版国漫
+ * 排序列表 /apinew/getsortlist_new → 详情 /{id}/ → 章节 /{id}/{chapter}.html → mhpic 图片
+ *
+ * 实测要点 (2026-11-14):
+ * - 列表 API 的 key= 关键词过滤当前返回空 (站点搜索维度失效), 探索页按 sort=click 浏览;
+ * - 章节页内嵌 chapter_addr_original + start_var/end_var + domain + comic_size,
+ *   图片 URL 公式 https://mhpic.{domain}/comic/{addr}{N}.jpg{comic_size} (整章一次给全);
+ * - 地址含中文路径, 请求需 encodeURI。
+ */
+class Zymk extends ComicSource {
   name = "知音漫客";
-
   key = "zymk";
-
   version = "1.0.0";
+  minAppVersion = "1.0.0";
+  url = "https://cdn.jsdelivr.net/gh/Souitou-iop/venerax-configs-enhanced@main/zymk.js";
 
-  minAppVersion = "1.4.0";
-
-  url = "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/zymk.js";
-
-  baseUrl = "https://m.zymk.cn";
-
-  get headers() {
-    return {
-      "User-Agent":
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-      Referer: this.baseUrl + "/",
-    };
-  }
-
-  async getText(path) {
-    const url = path.startsWith("http") ? path : this.baseUrl + path;
-    const res = await Network.get(url, this.headers);
-    if (res.status !== 200) {
-      throw `Invalid status code: ${res.status}`;
-    }
-    return res.body;
-  }
-
-  coverUrl(id) {
-    const padded = String(id).padStart(9, "0");
-    const path = `${padded.substring(0, 3)}/${padded.substring(
-      3,
-      6
-    )}/${padded.substring(6, 9)}`;
-    return `https://chapter-cover.yyhao.com/file/cover/${path}.jpg-300x400`;
-  }
-
-  parseApiComic(item) {
-    return new Comic({
-      id: String(item.comic_id),
-      title: (item.comic_name || "").replace(/\s+/g, " ").trim(),
-      cover: this.coverUrl(item.comic_id),
-      subTitle:
-        item.last_chapter && item.last_chapter.name
-          ? String(item.last_chapter.name).replace(/\s+/g, " ").trim()
-          : "",
-    });
-  }
-
-  search = {
-    load: async (keyword, options, page) => {
-      const body = await this.getText(
-        `/apinew/getsortlist_new?key=${encodeURIComponent(
-          keyword
-        )}&page=${page || 1}&sort=click`
-      );
-      const json = JSON.parse(body);
-      const pageData = json.data && json.data.page;
-      if (!pageData) {
-        throw "Search API error";
-      }
-      return {
-        comics: (pageData.comic_list || []).map((item) =>
-          this.parseApiComic(item)
-        ),
-        maxPage: pageData.total_page || 1,
-      };
-    },
-
-    enableTagsSuggestions: false,
+  static baseUrl = "https://m.zymk.cn";
+  static headers = {
+    Referer: "https://m.zymk.cn/",
+    "User-Agent":
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1",
+    Accept: "*/*",
   };
+
+  static sortListUrl(sort, page) {
+    return `${Zymk.baseUrl}/apinew/getsortlist_new?key=&page=${page}&sort=${sort}`;
+  }
+
+  static parseSortList(body) {
+    let data = JSON.parse(body);
+    let list = data?.data?.page?.comic_list || [];
+    return list.map(
+      (it) =>
+        new Comic({
+          id: String(it.comic_id),
+          title: it.comic_name,
+          subtitle: it.last_chapter?.name || "",
+          cover: "",
+          description: it.comic_feature || "",
+        })
+    );
+  }
 
   explore = [
     {
-      title: "热门",
+      title: "人气榜",
       type: "multiPageComicList",
       load: async (page) => {
-        const body = await this.getText(
-          `/apinew/getsortlist_new?key=&page=${page || 1}&sort=click`
-        );
-        const json = JSON.parse(body);
-        const pageData = json.data && json.data.page;
-        if (!pageData) {
-          throw "Explore API error";
-        }
-        return {
-          comics: (pageData.comic_list || []).map((item) =>
-            this.parseApiComic(item)
-          ),
-          maxPage: pageData.total_page || 1,
-        };
+        page = page || 1;
+        let res = await Network.get(Zymk.sortListUrl("click", page), Zymk.headers);
+        if (res.status !== 200) throw `Invalid status: ${res.status}`;
+        let comics = Zymk.parseSortList(res.body);
+        return { comics, maxPage: comics.length > 0 ? page + 1 : page };
       },
     },
   ];
 
+  search = {
+    load: async (keyword, options, page) => {
+      page = page || 1;
+      // 站点关键词维度当前返回空列表 (11-10/11-14 两次实测), 接口保留待站点修复
+      let url = `${Zymk.baseUrl}/apinew/getsortlist_new?key=${encodeURIComponent(keyword)}&page=${page}&sort=click`;
+      let res = await Network.get(url, Zymk.headers);
+      if (res.status !== 200) throw `Invalid status: ${res.status}`;
+      let comics = Zymk.parseSortList(res.body);
+      return { comics, maxPage: comics.length > 0 ? page + 1 : page };
+    },
+    optionList: [],
+  };
+
   comic = {
     loadInfo: async (id) => {
-      const html = await this.getText(`/${id}/`);
-      const doc = new HtmlDocument(html);
-
-      const title =
-        doc.querySelector(".comic-info h1.name")?.text?.replace(/\s+/g, " ").trim() ||
-        "";
-      const cover =
-        doc.querySelector(".comic-info .thumbnail")?.attributes["data-src"] ||
-        doc.querySelector(".comic-info .thumbnail")?.attributes["src"] ||
-        "";
-      const author =
-        doc.querySelector(".comic-info .author")?.text?.replace(/\s+/g, " ").trim() ||
-        "";
-      const description =
-        doc
-          .querySelector(".comic-detail .content")
-          ?.text?.replace(/\s+/g, " ")
-          .trim() || "";
-      const genres = doc
-        .querySelectorAll(".tags-box .tags")
-        .map((tag) => tag.text.replace(/\s+/g, " ").trim())
-        .filter((name) => name.length > 0);
-
-      const tags = {};
-      if (author) {
-        tags["作者"] = [author];
+      id = String(id).replace(/\D/g, "");
+      let res = await Network.get(`${Zymk.baseUrl}/${id}/`, Zymk.headers);
+      if (res.status !== 200) throw `Invalid status: ${res.status}`;
+      let body = res.body;
+      let document = new HtmlDocument(body);
+      let titleEl = document.querySelector("h1");
+      let title = titleEl ? titleEl.text.trim() : "";
+      if (!title) {
+        title = ((body.match(/<title[^>]*>([^<]+)/i) || [])[1] || id)
+          .split("_")[0]
+          .replace(/漫画.*$/, "")
+          .trim();
       }
-      if (genres.length > 0) {
-        tags["类型"] = genres;
-      }
+      // 封面尽力而为: 详情页第一张 zymkcdn/mhpic 图
+      let cover =
+        (body.match(/(?:data-src|src)="([^"]*(?:zymkcdn|mhpic)[^"]*\.(?:jpg|png|webp)[^"]*)"/i) || [])[1] || "";
 
-      const chapters = {};
-      const chapterList = [];
-      const seen = {};
-      for (const a of doc.querySelectorAll(".chapterlist li a.chapterBtn")) {
-        const href = a.attributes["href"];
-        if (!href || seen[href]) {
-          continue;
-        }
-        const name =
-          a.attributes["title"]?.replace(/\s+/g, " ").trim() ||
-          a.text.replace(/\s+/g, " ").trim();
-        if (!name) {
-          continue;
-        }
-        seen[href] = true;
-        chapterList.push([href, name]);
+      // 章节按钮 (DOM 序为新→旧, 反转成旧→新)
+      let items = [];
+      for (let a of document.querySelectorAll("a.chapterBtn, .chapterBtn a")) {
+        let href = a.attributes["href"] || "";
+        if (!/\.html?$/i.test(href) && !/^\d+\.html?$/i.test(href)) continue;
+        let name = (a.text || "").trim();
+        items.push([href.replace(/^\//, ""), name]);
       }
-      const chapterNo = (name) => {
-        const match = name.match(/(\d+)/);
-        return match ? parseInt(match[1], 10) : null;
-      };
-      chapterList.sort((a, b) => {
-        const na = chapterNo(a[1]);
-        const nb = chapterNo(b[1]);
-        if (na === null && nb === null) {
-          return 0;
-        }
-        if (na === null) {
-          return 1;
-        }
-        if (nb === null) {
-          return -1;
-        }
-        return na - nb;
+      items.reverse();
+      let chapters = new Map();
+      for (let [href, name] of items) chapters.set(href, name || href);
+
+      return new ComicDetails({
+        title,
+        cover,
+        description: "",
+        tags: {},
+        chapters,
       });
-      for (const [href, name] of chapterList) {
-        chapters[`/${id}/${href.replace(/^\/+/, "")}`] = name;
-      }
-
-      return {
-        title: title,
-        cover: cover,
-        description: description,
-        tags: tags,
-        chapters: chapters,
-      };
     },
 
     loadEp: async (comicId, epId) => {
-      const html = await this.getText(epId);
-      const pick = (re) => {
-        const match = html.match(re);
-        return match ? match[1] : "";
-      };
-      const price = parseInt(pick(/price:(\d+)/), 10);
-      if (price > 0) {
-        throw "该章节为付费章节";
+      let href = String(epId).replace(/^\//, "");
+      let res = await Network.get(`${Zymk.baseUrl}/${comicId}/${href}`, Zymk.headers);
+      if (res.status !== 200) throw `Invalid status: ${res.status}`;
+      let body = res.body;
+      let addr = (body.match(/chapter_addr_original:"([^"]*)"/) || [])[1];
+      let start = (body.match(/start_var:(\d+)/) || [])[1];
+      let end = (body.match(/end_var:(\d+)/) || [])[1];
+      let dom = (body.match(/domain:"([^"]*)"/) || [])[1] || "yyhao.com";
+      let sz = (body.match(/comic_size:"([^"]*)"/) || [])[1] || "";
+      if (!addr || !start || !end) throw "chapter page missing addr/vars (paywalled or changed)";
+      let s = parseInt(start);
+      let e = parseInt(end);
+      if (!(e >= s && e - s <= 500)) throw "invalid page range";
+      let images = [];
+      for (let n = s; n <= e; n++) {
+        images.push(encodeURI(`https://mhpic.${dom}/comic/${addr}${n}.jpg${sz}`));
       }
-      const addr = pick(/chapter_addr_original:"([^"]*)"/);
-      const start = parseInt(pick(/start_var:(\d+)/), 10);
-      const end = parseInt(pick(/end_var:(\d+)/), 10);
-      const size = pick(/comic_size:"([^"]*)"/) || "";
-      const domain = pick(/domain:"([^"]*)"/) || "yyhao.com";
-      if (!addr || !start || !end) {
-        throw "Failed to parse chapter";
-      }
-
-      const images = [];
-      for (let i = start; i <= end; i++) {
-        const url = `https://mhpic.${domain}/comic/${addr}${i}.jpg${size}`;
-        images.push(encodeURI(url));
-      }
-      return { images: images };
+      return { images };
     },
 
     onImageLoad: (url, comicId, epId) => {
       return {
-        url: url,
         headers: {
-          "User-Agent":
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-          Referer: "https://m.zymk.cn/",
+          Referer: Zymk.baseUrl + "/",
+          "User-Agent": Zymk.headers["User-Agent"],
         },
       };
     },

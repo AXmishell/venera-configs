@@ -1,222 +1,208 @@
-/** @type {import('./_venera_.js')} */
-// 动漫啦 / 漫啦 (m.dongman.la)
-// 图源参考: yckceo 图源合集内异次元规则（站点已改版, 选择器/图片路径重新适配）
-class DongManLa extends ComicSource {
+/** @type {import('../venera-configs-main/_venera_.js')} */
+
+/**
+ * 动漫啦
+ * 搜索 / 分类 / 章节 / 图片（img.dongman.la）
+ */
+class Dongmanla extends ComicSource {
   name = "动漫啦";
-
   key = "dongmanla";
+  version = "1.0.2";
+  minAppVersion = "1.0.0";
+  url = "https://cdn.jsdelivr.net/gh/Souitou-iop/venerax-configs-enhanced@main/dongmanla.js";
 
-  version = "1.0.0";
+  static baseUrl = "https://www.dongman.la";
+  static headers = {
+    "User-Agent":
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    Accept: "text/html,*/*",
+    "Accept-Language": "zh-CN,zh;q=0.9",
+  };
 
-  minAppVersion = "1.4.0";
-
-  url = "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/dongmanla.js";
-
-  baseUrl = "https://m.dongman.la";
-
-  get headers() {
-    return {
-      "User-Agent":
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-      Referer: this.baseUrl + "/",
-    };
-  }
-
-  async getText(path) {
-    const url = path.startsWith("http") ? path : this.baseUrl + path;
-    const res = await Network.get(url, this.headers);
-    if (res.status !== 200) {
-      throw `Invalid status code: ${res.status}`;
+  static abs(href) {
+    if (!href) return "";
+    if (/^https?:/i.test(href)) return href.replace(/^http:/i, "https:");
+    try {
+      return new URL(href, Dongmanla.baseUrl + "/").href.replace(/^http:/i, "https:");
+    } catch (_) {
+      return href;
     }
-    return res.body;
   }
 
-  async getDoc(path) {
-    return new HtmlDocument(await this.getText(path));
-  }
-
-  fixUrl(url) {
-    if (!url) {
-      return "";
-    }
-    if (url.startsWith("//")) {
-      return "https:" + url;
-    }
-    if (url.startsWith("/")) {
-      return this.baseUrl + url;
-    }
-    return url;
-  }
-
-  cleanTitle(title) {
-    return (title || "")
-      .replace(/\s+/g, " ")
-      .replace(/漫画$/, "")
-      .trim();
-  }
-
-  parseList(doc) {
-    const comics = [];
-    const seen = {};
-    for (const a of doc.querySelectorAll("a[href*='/manhua/detail/']")) {
-      const href = a.attributes["href"] || "";
-      if (!href || seen[href]) {
-        continue;
-      }
-      const title = this.cleanTitle(
-        a.attributes["title"] ||
-          a.querySelector("h2, h3")?.text ||
-          ""
-      );
-      if (!title) {
-        continue;
-      }
-      const img = a.querySelector("img");
-      seen[href] = true;
+  static parseList(document) {
+    let comics = [];
+    let seen = {};
+    for (let ul of document.querySelectorAll(".cy_list_mh ul")) {
+      let a = ul.querySelector("a");
+      let titleEl = ul.querySelector(".title") || a;
+      if (!a || !titleEl) continue;
+      let href = a.attributes["href"] || "";
+      let m = href.match(/\/manhua\/detail\/(\d+)/);
+      if (!m) continue;
+      let id = m[1];
+      if (seen[id]) continue;
+      seen[id] = true;
+      let img = ul.querySelector("img");
+      let cover = "";
+      if (img) cover = img.attributes["data-src"] || img.attributes["src"] || "";
       comics.push(
         new Comic({
-          id: this.fixUrl(href),
-          title: title,
-          cover: this.fixUrl(img?.attributes["src"] || ""),
+          id,
+          title: titleEl.text.trim(),
+          cover: Dongmanla.abs(cover),
         })
       );
+    }
+    // 2026-11 站点改版(Tailwind 模板): 列表/搜索页不再有 .cy_list_mh,
+    // 条目为 <a href="/manhua/detail/{id}/" title="…"><img data-cover …></a>
+    if (comics.length === 0) {
+      for (let a of document.querySelectorAll("a[href*='manhua/detail']")) {
+        let href = a.attributes["href"] || "";
+        let m = href.match(/\/manhua\/detail\/(\d+)/);
+        if (!m || seen[m[1]]) continue;
+        let title = (a.attributes["title"] || "").trim();
+        if (!title) {
+          let img = a.querySelector("img");
+          if (img) title = (img.attributes["alt"] || "").trim();
+        }
+        if (!title) continue;
+        seen[m[1]] = true;
+        let img = a.querySelector("img");
+        let cover = "";
+        if (img) cover = img.attributes["data-cover"] || img.attributes["data-src"] || img.attributes["src"] || "";
+        comics.push(
+          new Comic({
+            id: m[1],
+            title,
+            cover: Dongmanla.abs(cover),
+          })
+        );
+      }
     }
     return comics;
   }
 
-  search = {
-    load: async (keyword, options, page) => {
-      const doc = await this.getDoc(
-        `/manhua/so/${encodeURIComponent(keyword)}/${page || 1}.html`
-      );
-      return { comics: this.parseList(doc), maxPage: 1 };
-    },
-
-    enableTagsSuggestions: false,
-  };
-
   explore = [
     {
-      title: "最近更新",
+      title: "连载",
       type: "multiPageComicList",
-      load: async () => {
-        const doc = await this.getDoc("/");
-        return { comics: this.parseList(doc), maxPage: 1 };
+      load: async (page) => {
+        page = page || 1;
+        let url = `${Dongmanla.baseUrl}/manhua/serial/${page}.html`;
+        let res = await Network.get(url, Dongmanla.headers);
+        if (res.status !== 200) throw `Invalid status: ${res.status}`;
+        let document = new HtmlDocument(res.body);
+        let comics = Dongmanla.parseList(document);
+        return { comics, maxPage: comics.length > 0 ? page + 1 : page };
+      },
+    },
+    {
+      title: "完结",
+      type: "multiPageComicList",
+      load: async (page) => {
+        page = page || 1;
+        let url = `${Dongmanla.baseUrl}/manhua/finish/${page}.html`;
+        let res = await Network.get(url, Dongmanla.headers);
+        if (res.status !== 200) throw `Invalid status: ${res.status}`;
+        let document = new HtmlDocument(res.body);
+        let comics = Dongmanla.parseList(document);
+        return { comics, maxPage: comics.length > 0 ? page + 1 : page };
       },
     },
   ];
 
+  search = {
+    load: async (keyword, options, page) => {
+      page = page || 1;
+      let url = `${Dongmanla.baseUrl}/manhua/so/${encodeURIComponent(
+        keyword
+      )}/${page}.html`;
+      let res = await Network.get(url, Dongmanla.headers);
+      if (res.status !== 200) throw `Invalid status: ${res.status}`;
+      let document = new HtmlDocument(res.body);
+      let comics = Dongmanla.parseList(document);
+      return { comics, maxPage: comics.length > 0 ? page + 1 : page };
+    },
+    optionList: [],
+  };
+
   comic = {
     loadInfo: async (id) => {
-      const doc = await this.getDoc(id);
-      const title = this.cleanTitle(
-        doc.querySelector("h1")?.text || ""
-      );
-      const cover = this.fixUrl(
-        doc.querySelector(".comic-cover img, article img")?.attributes["src"] ||
-          ""
-      );
-      const description =
-        doc
-          .querySelector(".detail-description")
-          ?.text?.replace(/\s+/g, " ")
-          .trim() || "";
+      id = String(id);
+      let url = `${Dongmanla.baseUrl}/manhua/detail/${id}/`;
+      let res = await Network.get(url, Dongmanla.headers);
+      if (res.status !== 200) throw `Invalid status: ${res.status}`;
+      let document = new HtmlDocument(res.body);
+      let titleEl = document.querySelector(".cy_title h1, h1");
+      let title = titleEl ? titleEl.text.trim() : id;
+      let coverEl = document.querySelector(".cy_info_cover img, img");
+      let cover = "";
+      if (coverEl) {
+        cover = coverEl.attributes["data-src"] || coverEl.attributes["src"] || "";
+      }
+      let introEl = document.querySelector(".cy_desc, .desc, .intro");
+      let description = introEl ? introEl.text.trim() : "";
 
-      const tags = {};
-      const genres = doc
-        .querySelectorAll(".detail-meta a, a[href*='/manhua/class/']")
-        .map((a) => a.text.trim())
-        .filter((name) => name.length > 0);
-      if (genres.length > 0) {
-        tags["类型"] = genres;
+      let chapters = new Map();
+      let items = [];
+      for (let a of document.querySelectorAll(".cy_plist li a, .cy_plist a")) {
+        let href = a.attributes["href"] || "";
+        let m = href.match(/\/manhua\/chapter\/\d+\/(\d+)/);
+        if (!m) continue;
+        let name = (a.text || "").trim();
+        if (!name) continue;
+        items.push([m[1], name]);
+      }
+      // 2026-11 站点改版(Tailwind): 章节网格 #chapterList 内 a[href=/manhua/chapter/{cid}/{ep}/]
+      if (items.length === 0) {
+        for (let a of document.querySelectorAll("#chapterList a, div[id='chapterList'] a")) {
+          let href = a.attributes["href"] || "";
+          let m = href.match(/\/manhua\/chapter\/\d+\/(\d+)/);
+          if (!m) continue;
+          let name = (a.text || "").trim();
+          items.push([m[1], name]);
+        }
+      }
+      // DOM often newest-first
+      items.reverse();
+      for (let [cid, name] of items) {
+        chapters.set(cid, name);
       }
 
-      const chapters = {};
-      const chapterList = [];
-      const seen = {};
-      for (const a of doc.querySelectorAll("#chapterList a")) {
-        const href = a.attributes["href"];
-        if (!href || seen[href]) {
-          continue;
-        }
-        const name = a.text.replace(/\s+/g, " ").trim();
-        if (!name) {
-          continue;
-        }
-        seen[href] = true;
-        chapterList.push([this.fixUrl(href), name]);
-      }
-      const chapterNo = (name) => {
-        const match = name.match(/(\d+)/);
-        return match ? parseInt(match[1], 10) : null;
-      };
-      chapterList.sort((a, b) => {
-        const na = chapterNo(a[1]);
-        const nb = chapterNo(b[1]);
-        if (na === null && nb === null) {
-          return 0;
-        }
-        if (na === null) {
-          return 1;
-        }
-        if (nb === null) {
-          return -1;
-        }
-        return na - nb;
+      return new ComicDetails({
+        title,
+        cover: Dongmanla.abs(cover),
+        description,
+        tags: {},
+        chapters,
       });
-      for (const [href, name] of chapterList) {
-        chapters[href] = name;
-      }
-
-      return {
-        title: title,
-        cover: cover,
-        description: description,
-        tags: tags,
-        chapters: chapters,
-      };
     },
 
     loadEp: async (comicId, epId) => {
-      const html = await this.getText(epId);
-      const firstMatch = html.match(/"contentUrl"\s*:\s*"([^"]+)"/);
-      if (!firstMatch) {
-        throw "No images found";
+      let url = `${Dongmanla.baseUrl}/manhua/chapter/${comicId}/${epId}/`;
+      let res = await Network.get(url, Dongmanla.headers);
+      if (res.status !== 200) throw `Invalid status: ${res.status}`;
+      let html = res.body;
+      let re = /https:\/\/img\.dongman\.la\/[^\s"'<>]+/g;
+      let seen = {};
+      let images = [];
+      let x;
+      while ((x = re.exec(html)) !== null) {
+        let u = x[0];
+        if (seen[u]) continue;
+        seen[u] = true;
+        images.push(u);
       }
-      const first = firstMatch[1].replace(/\\\//g, "/");
-
-      // 总页数: "第 1 / 29 页"
-      let total = 1;
-      const totalMatch =
-        html.match(/第\s*\d+\s*\/\s*(\d+)\s*页/) ||
-        html.match(/\d+\s*<\s*(\d+)/);
-      if (totalMatch) {
-        total = parseInt(totalMatch[1], 10);
-      }
-
-      const queryIndex = first.indexOf("?");
-      const path = queryIndex >= 0 ? first.substring(0, queryIndex) : first;
-      const query = queryIndex >= 0 ? first.substring(queryIndex) : "";
-      const slash = path.lastIndexOf("/");
-      const base = path.substring(0, slash + 1);
-
-      const images = [];
-      for (let i = 1; i <= total; i++) {
-        images.push(base + String(i).padStart(4, "0") + ".jpg" + query);
-      }
-      if (images.length === 0) {
-        throw "No images found";
-      }
-      return { images: images };
+      images.sort();
+      if (images.length < 1) throw "No images";
+      return { images };
     },
 
     onImageLoad: (url, comicId, epId) => {
       return {
-        url: url,
         headers: {
-          "User-Agent":
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-          Referer: "https://m.dongman.la/",
+          Referer: Dongmanla.baseUrl + "/",
+          "User-Agent": Dongmanla.headers["User-Agent"],
         },
       };
     },

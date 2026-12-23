@@ -1,459 +1,580 @@
 [
-    {
-        "name": "栗子漫画",
-        "fileName": "lizimh.js",
-        "key": "lizimh",
-        "version": "1.0.1",
-        "description": "章节图片按封面目录探测，遇到加载不动的问题，在栗子APP看广告解除限制"
-    },
-    {
-        "name": "GoDa漫画",
-        "fileName": "goda.js",
-        "key": "goda",
-        "version": "1.2.3"
-    },
-    {
-        "name": "拷贝漫画",
-        "fileName": "copy_manga.js",
-        "key": "copy_manga",
-        "version": "1.4.3"
-    },
-    {
-        "name": "拷贝漫画(多账号)",
-        "fileName": "copy_manga_multi_accounts.js",
-        "key": "copy_manga_multi_accounts",
-        "version": "1.4.1"
-    },
-    {
-        "name": "Komiic",
-        "fileName": "komiic.js",
-        "key": "Komiic",
-        "version": "1.0.3"
-    },
-    {
-        "name": "包子漫画",
-        "fileName": "baozi.js",
-        "key": "baozi",
-        "version": "1.1.6"
-    },
-    {
-        "name": "Picacg",
-        "fileName": "picacg.js",
-        "key": "picacg",
-        "version": "1.0.6"
-    },
-    {
-        "name": "nhentai",
-        "fileName": "nhentai.js",
-        "key": "nhentai",
-        "version": "1.1.0"
-    },
-    {
-        "name": "紳士漫畫",
-        "fileName": "wnacg.js",
-        "key": "wnacg",
-        "version": "1.0.6",
-        "description": "紳士漫畫漫畫源, 不能使用時請嘗試更換URL"
-    },
-    {
-        "name": "ehentai",
-        "fileName": "ehentai.js",
-        "key": "ehentai",
-        "version": "1.1.8"
-    },
-    {
-        "name": "禁漫天堂",
-        "fileName": "jm.js",
-        "key": "jm",
-        "version": "1.4.0",
-        "description": "禁漫天堂漫畫源, 不能使用時請嘗試切換分流"
-    },
-    {
-        "name": "MangaDex",
-        "fileName": "manga_dex.js",
-        "key": "manga_dex",
-        "version": "1.2.0",
-        "description": "Forum login and comments are supported."
-    },
-    {
-        "name": "爱看漫",
-        "fileName": "ikmmh.js",
-        "key": "ikmmh",
-        "version": "1.0.6"
-    },
-    {
-        "name": "少年ジャンプ＋",
-        "fileName": "shonen_jump_plus.js",
-        "key": "shonen_jump_plus",
-        "version": "1.1.1"
-    },
-    {
-        "name": "hitomi.la",
-        "fileName": "hitomi.js",
-        "key": "hitomi",
-        "version": "1.1.2"
-    },
-    {
-        "name": "comick",
-        "fileName": "comick.js",
-        "key": "comick",
-        "version": "1.2.0"
-    },
-    {
-        "name": "优酷漫画",
-        "fileName": "ykmh.js",
-        "key": "ykmh",
-        "version": "1.0.0"
-    },
-    {
-        "name": "再漫画",
-        "fileName": "zaimanhua.js",
-        "key": "zaimanhua",
-        "version": "1.0.2"
-    },
-    {
-        "name": "漫画柜",
-        "fileName": "manhuagui.js",
-        "key": "ManHuaGui",
-        "version": "1.2.1"
-    },
-    {
-        "name": "漫蛙吧",
-        "fileName": "manwaba.js",
-        "key": "manwaba",
-        "version": "1.0.2"
-    },
-    {
-        "name": "Lanraragi",
-        "fileName": "lanraragi.js",
-        "key": "lanraragi",
-        "version": "1.1.0"
-    },
-    {
-        "name": "Komga",
-        "fileName": "komga.js",
-        "key": "komga",
-        "version": "1.0.0"
-    },
-    {
-        "name": "カドコミ",
-        "fileName": "comic_walker.js",
-        "key": "comic_walker",
-        "version": "1.0.1"
-    },
-    {
-        "name": "漫画1234",
-        "fileName": "mh1234.js",
-        "key": "mh1234",
-        "version": "1.0.0"
-    },
-    {
-        "name": "CCC追漫台",
-        "fileName": "ccc.js",
-        "key": "ccc",
-        "version": "1.0.1"
-    },
-    {
-        "name": "18漫画",
-        "fileName": "mh18.js",
-        "key": "mh18",
-        "version": "1.0.0"
-    },
-    {
-        "name": "漫小肆",
-        "fileName": "mxs.js",
-        "key": "mxs",
-        "version": "1.0.0"
-    },
-    {
-        "name": "漫画人",
-        "fileName": "manhuaren.js",
-        "key": "manhuaren",
-        "version": "1.0.0"
-    },
-    {
-        "name": "H-Comic",
-        "fileName": "hcomic.js",
-        "key": "hcomic",
-        "version": "1.0.0"
-    },
-    {
-        "name": "jcomic.net",
-        "fileName": "jcomic.js",
-        "key": "jcomic",
-        "version": "1.0.0"
-    },
-    {
-        "name": "热辣漫画",
-        "fileName": "hot_manga.js",
-        "key": "hot_manga",
-        "version": "1.0.0"
-    },
-    {
-        "name": "Kavita",
-        "fileName": "kavita.js",
-        "key": "kavita",
-        "version": "1.0.0"
-    },
-    {
-        "name": "嗨皮漫画",
-        "fileName": "happy.js",
-        "key": "happy",
-        "version": "1.0.0",
-        "description": "中国大陆及日韩IP无法访问，遇到403可以尝试切换其他地区网络"
-    },
-    {
-        "name": "MYCOMIC",
-        "fileName": "mycomic.js",
-        "key": "mycomic",
-        "version": "1.1.0",
-        "description": "mycomic.com漫画源, 遇到Cloudflare验证请在源设置中登录"
-    },
-    {
-        "name": "漫画家",
-        "fileName": "mhjia.js",
-        "key": "mhjia",
-        "version": "1.0.0",
-        "description": "需要梯子，18+"
-    },
-    {
-        "name": "污漫天堂",
-        "fileName": "wmtt5.js",
-        "key": "wmtt5",
-        "version": "1.0.0",
-        "description": "18+"
-    },
-    {
-        "name": "漫画屋",
-        "fileName": "mhua5.js",
-        "key": "mhua5",
-        "version": "1.0.0"
-    },
-    {
-        "name": "A漫",
-        "fileName": "aman92.js",
-        "key": "aman92",
-        "version": "1.0.0",
-        "description": "18+"
-    },
-    {
-        "name": "如漫画",
-        "fileName": "rumanhua2.js",
-        "key": "rumanhua2",
-        "version": "1.0.2"
-    },
-    {
-        "name": "极速漫画",
-        "fileName": "jisu.js",
-        "key": "jisu",
-        "version": "1.0.0"
-    },
-    {
-        "name": "漫畫狗",
-        "fileName": "dogemanga.js",
-        "key": "dogemanga",
-        "version": "1.0.0"
-    },
-    {
-        "name": "快看漫画",
-        "fileName": "kuaikan.js",
-        "key": "kuaikan",
-        "version": "1.0.0"
-    },
-    {
-        "name": "WEBTOON",
-        "fileName": "webtoon.js",
-        "key": "webtoon",
-        "version": "1.0.0",
-        "description": "需要梯子"
-    },
-    {
-        "name": "知音漫客",
-        "fileName": "zymk.js",
-        "key": "zymk",
-        "version": "1.0.0"
-    },
-    {
-        "name": "MangaRead",
-        "fileName": "mangaread.js",
-        "key": "mangaread",
-        "version": "1.0.0"
-    },
-    {
-        "name": "动漫啦",
-        "fileName": "dongmanla.js",
-        "key": "dongmanla",
-        "version": "1.0.0"
-    },
-    {
-        "name": "鸟鸟韩漫",
-        "fileName": "nnhanman.js",
-        "key": "nnhanman",
-        "version": "1.0.0",
-        "description": "需要梯子，18+"
-    },
-    {
-        "name": "开心看漫画",
-        "fileName": "kxkmh.js",
-        "key": "kxkmh",
-        "version": "1.0.0",
-        "description": "18+"
-    },
-    {
-        "name": "漫客栈",
-        "fileName": "mkzhan.js",
-        "key": "mkzhan",
-        "version": "1.0.1"
-    },
-    {
-        "name": "WeebCentral",
-        "fileName": "weebcentral.js",
-        "key": "weebcentral",
-        "version": "1.0.0"
-    },
-    {
-        "name": "4KHD",
-        "fileName": "fourkhd.js",
-        "key": "fourkhd",
-        "version": "1.4.3",
-        "description": "需要梯子，18+"
-    },
-    {
-        "name": "Hanime1 H漫画",
-        "fileName": "hanime1_comics.js",
-        "key": "hanime1_comics",
-        "version": "1.2.1",
-        "description": "需要梯子，18+"
-    },
-    {
-        "name": "动漫屋",
-        "fileName": "dm5.js",
-        "key": "dm5",
-        "version": "0.2.0"
-    },
-    {
-        "name": "51漫画",
-        "fileName": "51manga.js",
-        "key": "manga51",
-        "version": "1.1.0",
-        "description": "需要梯子"
-    },
-    {
-        "name": "zero搬运网",
-        "fileName": "zerobyw33.js",
-        "key": "zerobyw33",
-        "version": "1.2.0",
-        "description": "需要梯子"
-    },
-    {
-        "name": "嗶哩漫畫",
-        "fileName": "bilimanga.js",
-        "key": "bilimanga",
-        "version": "1.2.0",
-        "description": "需要梯子"
-    },
-    {
-        "name": "Rawkuma",
-        "fileName": "rawkuma.js",
-        "key": "rawkuma",
-        "version": "1.0.1",
-        "description": "18+"
-    },
-    {
-        "name": "ACG漫画网",
-        "fileName": "acg.js",
-        "key": "acgmanga",
-        "version": "1.0.1",
-        "description": "18+"
-    },
-    {
-        "name": "HentaiEra",
-        "fileName": "hentaiera.js",
-        "key": "hentaiera",
-        "version": "1.0.1",
-        "description": "需要梯子，18+"
-    },
-    {
-        "name": "vomic漫",
-        "fileName": "vomic.js",
-        "key": "vomic",
-        "version": "1.0.1",
-        "description": "章节阅读需要登录"
-    },
-    {
-        "name": "Mangabz",
-        "fileName": "mangabz.js",
-        "key": "mangabz",
-        "version": "1.0.1",
-        "description": "需要梯子"
-    },
-    {
-        "name": "花咔漫画",
-        "fileName": "huaka.js",
-        "key": "huaka",
-        "version": "1.0.1",
-        "description": "需要梯子"
-    },
-    {
-        "name": "MangaForFree",
-        "fileName": "mangaforfree.js",
-        "key": "mangaforfree",
-        "version": "0.7.4",
-        "description": "需要梯子，18+"
-    },
-    {
-        "name": "Manga18FX",
-        "fileName": "manga18fx.js",
-        "key": "manga18fx",
-        "version": "1.0.2",
-        "description": "需要梯子，18+"
-    },
-    {
-        "name": "哔哩哔哩漫画",
-        "fileName": "bilibili_manga.js",
-        "key": "bilibili_manga",
-        "version": "1.0.0",
-        "description": "官方平台，部分章节需付费/登录"
-    },
-    {
-        "name": "动漫之家",
-        "fileName": "dmzj.js",
-        "key": "dmzj",
-        "version": "1.0.0",
-        "description": "接口可能受网络/地区限制"
-    },
-    {
-        "name": "Kmoe",
-        "fileName": "koxmoe.js",
-        "key": "koxmoe",
-        "version": "1.0.0",
-        "description": "仅支持浏览/检索，在线阅读需在网页端下载"
-    },
-    {
-        "name": "百漫屋",
-        "fileName": "baimanwu.js",
-        "key": "baimanwu",
-        "version": "1.0.0",
-        "description": "站点可能有跳转验证"
-    },
-    {
-        "name": "漫本",
-        "fileName": "manben.js",
-        "key": "manben",
-        "version": "1.0.0"
-    },
-    {
-        "name": "大树漫画",
-        "fileName": "dashuhuwai.js",
-        "key": "dashuhuwai",
-        "version": "1.0.0",
-        "description": "原域名已迁移至 dashumanhua.com"
-    },
-    {
-        "name": "腾讯动漫",
-        "fileName": "tencentmh.js",
-        "key": "tencentmh",
-        "version": "1.0.0",
-        "description": "VIP/付费章节仅试读"
-    }
+  {
+    "name": "栗子漫画",
+    "fileName": "lizimh.js",
+    "key": "lizimh",
+    "version": "1.0.1",
+    "description": "章节图片按封面目录探测，遇到加载不动的问题，在栗子APP看广告解除限制"
+  },
+  {
+    "name": "GoDa漫画",
+    "fileName": "goda.js",
+    "key": "goda",
+    "version": "1.2.3"
+  },
+  {
+    "name": "拷贝漫画",
+    "fileName": "copy_manga.js",
+    "key": "copy_manga",
+    "version": "1.6.2",
+    "description": "详情/章节接口跨镜像故障转移：单镜像 210 或断连时自动换线，兼容 HTTP 210 与 body.code 210"
+  },
+  {
+    "name": "拷贝漫画(多账号)",
+    "fileName": "copy_manga_multi_accounts.js",
+    "key": "copy_manga_multi_accounts",
+    "version": "1.4.1"
+  },
+  {
+    "name": "Komiic",
+    "fileName": "komiic.js",
+    "key": "Komiic",
+    "version": "1.1.7",
+    "description": "台版高清正版扫图：默认启用大陆免代理专线komiic.cc，支持跨域Token与WebView登录页面识别"
+  },
+  {
+    "name": "包子漫画",
+    "fileName": "baozi.js",
+    "key": "baozi",
+    "version": "1.1.9",
+    "description": "连载国漫/汉化秒更免登录：修复章节正文图片解析，扩充活跃CDN节点"
+  },
+  {
+    "name": "Picacg / 哔咔",
+    "fileName": "picacg.js",
+    "key": "picacg",
+    "version": "1.0.9",
+    "description": "需登录使用：专题接口、搜索分类筛选、401 重登录与评论签名修正；登录后正文尚未验证"
+  },
+  {
+    "name": "nhentai",
+    "fileName": "nhentai.js",
+    "key": "nhentai",
+    "version": "2.0.0",
+    "description": "热门单本同人志：适配官方 v2 嵌套 JSON 结构，单本画廊切章注入与60s防限频缓存"
+  },
+  {
+    "name": "紳士漫畫",
+    "fileName": "wnacg.js",
+    "key": "wnacg",
+    "version": "2.0.2",
+    "description": "紳士漫畫：修复移动端UA选择器崩溃，支持标题作者/社团提取与4重搜索排序"
+  },
+  {
+    "name": "E-Hentai",
+    "fileName": "ehentai.js",
+    "key": "ehentai",
+    "version": "1.2.5",
+    "description": "国际顶级同人画廊：修复非标准 DOM 空列表崩溃与 taglist 解析，注入防封请求头"
+  },
+  {
+    "name": "禁漫天堂",
+    "fileName": "jm.js",
+    "key": "jm",
+    "version": "1.4.4",
+    "description": "18comic核心站：支持官方5条线路自动故障转移、12h域名缓存与打乱算法对齐"
+  },
+  {
+    "name": "MangaDex",
+    "fileName": "manga_dex.js",
+    "key": "manga_dex",
+    "version": "1.2.1",
+    "description": "国际多语言日漫主力源：官方 API、中文/日文语言筛选与章节聚合"
+  },
+  {
+    "name": "爱看漫",
+    "fileName": "ikmmh.js",
+    "key": "ikmmh",
+    "version": "1.0.6"
+  },
+  {
+    "name": "少年ジャンプ＋",
+    "fileName": "shonen_jump_plus.js",
+    "key": "shonen_jump_plus",
+    "version": "1.1.4",
+    "description": "集英社官方少年Jump+连载生肉漫画：iTunes 动态版本同步与详情/章节并发加速"
+  },
+  {
+    "name": "hitomi.la",
+    "fileName": "hitomi.js",
+    "key": "hitomi",
+    "version": "2.0.1",
+    "description": "高清图库：集成 galleryblock/nozomi LRU 缓存与 B-tree 搜索去重加速"
+  },
+  {
+    "name": "comick",
+    "fileName": "comick.js",
+    "key": "comick",
+    "version": "1.2.2",
+    "description": "多语言漫画：搜索、探索、章节与正文图片；单字符搜索受限"
+  },
+  {
+    "name": "优酷漫画",
+    "fileName": "ykmh.js",
+    "key": "ykmh",
+    "version": "1.0.1",
+    "description": "chapterImages 直链图；短时高频可能触发 IP 403，内置低频使用"
+  },
+  {
+    "name": "再漫画",
+    "fileName": "zaimanhua.js",
+    "key": "zaimanhua",
+    "version": "1.0.3",
+    "description": "中文综合源：搜索与分类、章节状态校验、收藏空列表处理"
+  },
+  {
+    "name": "漫画柜",
+    "fileName": "manhuagui.js",
+    "key": "ManHuaGui",
+    "version": "2.0.0",
+    "description": "漫画柜：搜索、分类与分组章节，内置 LZString/packer 解码；图片 CDN 受网络出口影响"
+  },
+  {
+    "name": "漫蛙漫画",
+    "fileName": "manwaba.js",
+    "key": "manwaba",
+    "version": "2.0.5",
+    "description": "漫画列表、搜索、详情与 AES 章节图片解密"
+  },
+  {
+    "name": "Lanraragi",
+    "fileName": "lanraragi.js",
+    "key": "lanraragi",
+    "version": "1.1.0"
+  },
+  {
+    "name": "Komga",
+    "fileName": "komga.js",
+    "key": "komga",
+    "version": "1.0.0"
+  },
+  {
+    "name": "カドコミ",
+    "fileName": "comic_walker.js",
+    "key": "comic_walker",
+    "version": "1.1.0",
+    "description": "角川官方ComicWalker连载生肉漫画：升级至 1.6.0+ 特征，修复版本探活与回调异常"
+  },
+  {
+    "name": "漫画1234",
+    "fileName": "mh1234.js",
+    "key": "mh1234",
+    "version": "1.0.0"
+  },
+  {
+    "name": "CCC追漫台",
+    "fileName": "ccc.js",
+    "key": "ccc",
+    "version": "1.1.0",
+    "description": "台湾官方 CCC 追漫台：适配新版目录、搜索与公开免费章节；会员章节请到官网阅读"
+  },
+  {
+    "name": "18漫画",
+    "fileName": "mh18.js",
+    "key": "mh18",
+    "version": "1.0.0"
+  },
+  {
+    "name": "漫小肆",
+    "fileName": "mxs.js",
+    "key": "mxs",
+    "version": "1.0.2",
+    "description": "中文漫画：多域名选择、搜索、章节与图片；已验证公开阅读"
+  },
+  {
+    "name": "漫画人",
+    "fileName": "manhuaren.js",
+    "key": "manhuaren",
+    "version": "2.0.1",
+    "description": "漫画人移动站：重建搜索、分类榜单、章节与 packer 图片解析"
+  },
+  {
+    "name": "H-Comic",
+    "fileName": "hcomic.js",
+    "key": "hcomic",
+    "version": "1.0.0"
+  },
+  {
+    "name": "JComic",
+    "fileName": "jcomic.js",
+    "key": "jcomic",
+    "version": "1.1.1",
+    "description": "单本画廊：阅读页/封面优先提取 data-fallback 与 onerror S3 预签名直链 + jcomic_access cookie 取图，保留 data-locked 兜底"
+  },
+  {
+    "name": "热辣漫画",
+    "fileName": "hot_manga.js",
+    "key": "hot_manga",
+    "version": "1.0.1",
+    "description": "漫画 API：搜索、分类、详情与图片；已验证匿名公开阅读"
+  },
+  {
+    "name": "Kavita",
+    "fileName": "kavita.js",
+    "key": "kavita",
+    "version": "1.0.0"
+  },
+  {
+    "name": "嗨皮漫画",
+    "fileName": "happy.js",
+    "key": "happy",
+    "version": "1.0.0",
+    "description": "中国大陆及日韩IP无法访问，遇到403可以尝试切换其他地区网络"
+  },
+  {
+    "name": "MYCOMIC",
+    "fileName": "mycomic.js",
+    "key": "mycomic",
+    "version": "1.1.0",
+    "description": "mycomic.com漫画源, 遇到Cloudflare验证请在源设置中登录"
+  },
+  {
+    "name": "漫画家",
+    "fileName": "mhjia.js",
+    "key": "mhjia",
+    "version": "1.0.0",
+    "description": "需要梯子，18+"
+  },
+  {
+    "name": "污漫天堂",
+    "fileName": "wmtt5.js",
+    "key": "wmtt5",
+    "version": "1.0.0",
+    "description": "18+"
+  },
+  {
+    "name": "漫画屋",
+    "fileName": "mhua5.js",
+    "key": "mhua5",
+    "version": "1.0.0"
+  },
+  {
+    "name": "A漫",
+    "fileName": "aman92.js",
+    "key": "aman92",
+    "version": "1.0.0",
+    "description": "18+"
+  },
+  {
+    "name": "如漫画",
+    "fileName": "rumanhua2.js",
+    "key": "rumanhua2",
+    "version": "1.0.2"
+  },
+  {
+    "name": "极速漫画",
+    "fileName": "jisu.js",
+    "key": "jisu",
+    "version": "1.0.0",
+    "description": "1kkk：DM5_VIEWSIGN 签名 chapterfun.ashx 单次整章"
+  },
+  {
+    "name": "漫畫狗",
+    "fileName": "dogemanga.js",
+    "key": "dogemanga",
+    "version": "1.0.0"
+  },
+  {
+    "name": "快看漫画",
+    "fileName": "kuaikan.js",
+    "key": "kuaikan",
+    "version": "1.0.0"
+  },
+  {
+    "name": "WEBTOON",
+    "fileName": "webtoon.js",
+    "key": "webtoon",
+    "version": "1.0.0",
+    "description": "需要梯子"
+  },
+  {
+    "name": "知音漫客",
+    "fileName": "zymk.js",
+    "key": "zymk",
+    "version": "1.0.0",
+    "description": "正版国漫：排序列表浏览，mhpic 整章图片公式；关键词搜索接口失效"
+  },
+  {
+    "name": "MangaRead",
+    "fileName": "mangaread.js",
+    "key": "mangaread",
+    "version": "1.0.0"
+  },
+  {
+    "name": "动漫啦",
+    "fileName": "dongmanla.js",
+    "key": "dongmanla",
+    "version": "1.0.2",
+    "description": "动漫啦：搜索/分类/章节/图片；v1.0.1 适配站点 Tailwind 改版(通用 detail 锚点兜底)"
+  },
+  {
+    "name": "鸟鸟韩漫",
+    "fileName": "nnhanman.js",
+    "key": "nnhanman",
+    "version": "1.0.0",
+    "description": "需要梯子，18+"
+  },
+  {
+    "name": "开心看漫画",
+    "fileName": "kxkmh.js",
+    "key": "kxkmh",
+    "version": "1.0.0",
+    "description": "18+"
+  },
+  {
+    "name": "漫客栈",
+    "fileName": "mkzhan.js",
+    "key": "mkzhan",
+    "version": "1.0.1"
+  },
+  {
+    "name": "WeebCentral",
+    "fileName": "weebcentral.js",
+    "key": "weebcentral",
+    "version": "1.0.0"
+  },
+  {
+    "name": "4KHD",
+    "fileName": "fourkhd.js",
+    "key": "fourkhd",
+    "version": "1.4.3",
+    "description": "需要梯子，18+"
+  },
+  {
+    "name": "Hanime1 H漫画",
+    "fileName": "hanime1_comics.js",
+    "key": "hanime1_comics",
+    "version": "1.2.1",
+    "description": "需要梯子，18+"
+  },
+  {
+    "name": "动漫屋",
+    "fileName": "dm5.js",
+    "key": "dm5",
+    "version": "1.0.0",
+    "description": "dm5 主站：阅读页内嵌 packer 解包 newImgs"
+  },
+  {
+    "name": "51漫画",
+    "fileName": "51manga.js",
+    "key": "manga51",
+    "version": "1.1.0",
+    "description": "中文漫画综合源：搜索、地区/题材/进度分类，章节 AES 解密与 WebP 图片"
+  },
+  {
+    "name": "zero搬运网",
+    "fileName": "zerobyw33.js",
+    "key": "zerobyw33",
+    "version": "1.2.0",
+    "description": "需要梯子"
+  },
+  {
+    "name": "嗶哩漫畫",
+    "fileName": "bilimanga.js",
+    "key": "bilimanga",
+    "version": "1.2.0",
+    "description": "需要梯子"
+  },
+  {
+    "name": "Rawkuma",
+    "fileName": "rawkuma.js",
+    "key": "rawkuma",
+    "version": "1.0.1",
+    "description": "18+"
+  },
+  {
+    "name": "ACG漫画网",
+    "fileName": "acg.js",
+    "key": "acgmanga",
+    "version": "1.0.1",
+    "description": "18+"
+  },
+  {
+    "name": "HentaiEra",
+    "fileName": "hentaiera.js",
+    "key": "hentaiera",
+    "version": "1.0.1",
+    "description": "需要梯子，18+"
+  },
+  {
+    "name": "vomic漫",
+    "fileName": "vomic.js",
+    "key": "vomic",
+    "version": "1.0.1",
+    "description": "章节阅读需要登录"
+  },
+  {
+    "name": "Mangabz",
+    "fileName": "mangabz.js",
+    "key": "mangabz",
+    "version": "1.0.1",
+    "description": "需要梯子"
+  },
+  {
+    "name": "花咔漫画",
+    "fileName": "huaka.js",
+    "key": "huaka",
+    "version": "1.0.1",
+    "description": "需要梯子"
+  },
+  {
+    "name": "MangaForFree",
+    "fileName": "mangaforfree.js",
+    "key": "mangaforfree",
+    "version": "0.7.4",
+    "description": "需要梯子，18+"
+  },
+  {
+    "name": "Manga18FX",
+    "fileName": "manga18fx.js",
+    "key": "manga18fx",
+    "version": "1.0.2",
+    "description": "需要梯子，18+"
+  },
+  {
+    "name": "哔哩哔哩漫画",
+    "fileName": "bilibili_manga.js",
+    "key": "bilibili_manga",
+    "version": "1.0.0",
+    "description": "官方平台，部分章节需付费/登录"
+  },
+  {
+    "name": "动漫之家",
+    "fileName": "dmzj.js",
+    "key": "dmzj",
+    "version": "1.0.0",
+    "description": "接口可能受网络/地区限制"
+  },
+  {
+    "name": "Kmoe",
+    "fileName": "koxmoe.js",
+    "key": "koxmoe",
+    "version": "1.0.0",
+    "description": "仅支持浏览/检索，在线阅读需在网页端下载"
+  },
+  {
+    "name": "百漫屋",
+    "fileName": "baimanwu.js",
+    "key": "baimanwu",
+    "version": "1.0.0",
+    "description": "站点可能有跳转验证"
+  },
+  {
+    "name": "漫本",
+    "fileName": "manben.js",
+    "key": "manben",
+    "version": "1.0.0"
+  },
+  {
+    "name": "大树漫画",
+    "fileName": "dashuhuwai.js",
+    "key": "dashuhuwai",
+    "version": "1.0.0",
+    "description": "原域名已迁移至 dashumanhua.com"
+  },
+  {
+    "name": "腾讯动漫",
+    "fileName": "tencentmh.js",
+    "key": "tencentmh",
+    "version": "1.0.0",
+    "description": "VIP/付费章节仅试读"
+  },
+  {
+    "name": "如漫画",
+    "fileName": "rumanhua.js",
+    "key": "rumanhua",
+    "version": "2.0.0",
+    "description": "如漫画新站 rumanhua2.com：搜索/详情/章节取图，站点解码脚本隔离执行；评论暂未适配"
+  },
+  {
+    "name": "看漫画",
+    "fileName": "kanman.js",
+    "key": "kanman",
+    "version": "1.0.0",
+    "description": "中文漫画：列表、章节 API 与图片；搜索仅过滤排行榜条目"
+  },
+  {
+    "name": "百合会",
+    "fileName": "baihehui.js",
+    "key": "baihehui",
+    "version": "1.0.1",
+    "description": "公开漫画帖子可匿名阅读；搜索需登录，登录功能尚未验证"
+  },
+  {
+    "name": "X漫画",
+    "fileName": "xmanhua.js",
+    "key": "xmanhua",
+    "version": "1.0.0",
+    "description": "中文漫画：列表、搜索与 ashx 章节图片解包"
+  },
+  {
+    "name": "思思漫画",
+    "fileName": "sisimanhua.js",
+    "key": "sisimanhua",
+    "version": "1.0.1",
+    "description": "中文漫画：搜索、章节与 base64 图片解析；探索分页待复核"
+  },
+  {
+    "name": "布卡漫画",
+    "fileName": "bukamh.js",
+    "key": "bukamh",
+    "version": "1.0.0",
+    "description": "中文漫画：搜索、AES 章节与图片响应解密；探索分页待复核"
+  },
+  {
+    "name": "嬉皮漫画",
+    "fileName": "hipmh.js",
+    "key": "hipmh",
+    "version": "1.0.1",
+    "description": "中文漫画：独立 API、搜索、章节图片解密与陷阱图过滤"
+  },
+  {
+    "name": "W漫画",
+    "fileName": "wmanhua.js",
+    "key": "wmanhua",
+    "version": "1.0.5",
+    "description": "公开搜索、详情与正文图片通过；v1.0.4 适配站点改版(卡片封面/搜索 a.book 结构)"
+  },
+  {
+    "name": "神奇漫画",
+    "fileName": "shenqimanhua.js",
+    "key": "shenqimanhua",
+    "version": "1.1.1",
+    "description": "中文漫画：搜索、探索、详情与正文图片"
+  },
+  {
+    "name": "漫画看",
+    "fileName": "mhkan.js",
+    "key": "mhkan",
+    "version": "1.0.1",
+    "description": "阅读页跳转 reader.hqread.cc 跟随与签名 WebP 图域；详情页 DOM 条目差异兜底"
+  },
+  {
+    "name": "热门漫画",
+    "fileName": "remenmanhua.js",
+    "key": "remenmanhua",
+    "version": "1.0.0",
+    "description": "首页列表 + 章节隐藏域 API；图域 static.998876.xyz；站内搜索不稳"
+  },
+  {
+    "name": "漫画皮",
+    "fileName": "manhuapi.js",
+    "key": "manhuapi",
+    "version": "1.0.0",
+    "description": "jhc-data 图片属性 + 菜单页完整目录；搜索空结果自动回退列表"
+  },
+  {
+    "name": "次元漫画",
+    "fileName": "cycomic.js",
+    "key": "cycomic",
+    "version": "1.0.0",
+    "description": "最近更新/人气榜/实时搜索(无分页)；#img-box 章节直链图，图域 tuer.justpic01pt.com:666 非常规端口偶发拒连"
+  },
+  {
+    "name": "肉漫屋",
+    "fileName": "roum27.js",
+    "key": "roum27",
+    "version": "1.1.1",
+    "description": "SSR 改版重写：搜索参数 term（上游 keyword 失效）、章节图签名 URL base64 载荷解码（补齐站点剥离的 padding）、按载荷过滤广告图"
+  }
 ]

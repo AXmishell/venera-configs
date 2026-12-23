@@ -1,16 +1,19 @@
 class ComicWalker extends ComicSource {
   name = "カドコミ";
   key = "comic_walker";
-  version = "1.0.1";
+  version = "1.1.0";
   minAppVersion = "1.6.0";
   url =
-    "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/comic_walker.js";
+    "https://cdn.jsdelivr.net/gh/Souitou-iop/venerax-configs-enhanced@main/comic_walker.js";
 
   api_key = "ytBrdQ2ZYdRQguqEusVLxQVUgakNnVht";
 
-  latestVersion = "1.4.13";
+  latestVersion = "1.6.3";
 
   api_base = "https://mobileapp.comic-walker.com";
+
+  // 避免框架回调报错
+  onTagSuggestionSelected() {}
 
   get headers() {
     const headers = {
@@ -76,21 +79,18 @@ class ComicWalker extends ComicSource {
   }
 
   async init() {
-    const itunes_api = "https://itunes.apple.com/lookup?bundleId=jp.co.bookwalker.cwapp.ios&country=jp";
-
-    const resp = await Network.get(itunes_api);
-
-    if (resp.status == 200) {
-      const response = JSON.parse(resp.body);
-      this.latestVersion = response.version;
-    }
-
     try {
-      await this.refreshToken();
-    } catch (_) {
-      // The anonymous token service may be temporarily unavailable.
-      // Defer the failure until a request actually needs authentication.
-    }
+      const itunes_api = "https://itunes.apple.com/lookup?bundleId=jp.co.bookwalker.cwapp.ios&country=jp";
+      const resp = await Network.get(itunes_api);
+      if (resp.status == 200) {
+        const responseData = JSON.parse(resp.body);
+        if (responseData.results && responseData.results[0] && responseData.results[0].version) {
+          this.latestVersion = responseData.results[0].version;
+        }
+      }
+    } catch (e) {}
+
+    await this.refreshToken().catch(() => {});
   }
 
   explore = [

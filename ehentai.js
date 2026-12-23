@@ -1,4 +1,14 @@
 class Ehentai extends ComicSource {
+  // 统一请求头 (防封: 模拟真实浏览器, Referer 跟随域名设置)
+  get webHeaders() {
+    return {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+      "Referer": this.baseUrl + "/",
+      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+      "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+    };
+  }
+
     // Note: The fields which are marked as [Optional] should be removed if not used
 
     // name of the source
@@ -7,12 +17,12 @@ class Ehentai extends ComicSource {
     // unique id of the source
     key = "ehentai"
 
-    version = "1.2.0"
+    version = "1.2.5"
 
     minAppVersion = "1.5.3"
 
     // update url
-    url = "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/ehentai.js"
+    url = "https://cdn.jsdelivr.net/gh/Souitou-iop/venerax-configs-enhanced@main/ehentai.js"
 
     /**
      * cached api key
@@ -52,7 +62,7 @@ class Ehentai extends ComicSource {
         if (lastEvent == newTime) {
             return;
         }
-        const res = await Network.get("https://e-hentai.org/news.php", {});
+        const res = await Network.get("https://e-hentai.org/news.php", this.webHeaders);
         if (res.status !== 200) {
             return;
         }
@@ -164,7 +174,12 @@ class Ehentai extends ComicSource {
     }
 
     get baseUrl() {
-        return 'https://' + this.loadSetting("domain");
+        // 设置未初始化时 loadSetting 返回 undefined, 会拼出 https://undefined
+        let domain = this.loadSetting("domain")
+        if (typeof domain !== "string" || domain.trim() === "" || domain === "undefined") {
+            domain = "e-hentai.org"
+        }
+        return 'https://' + domain.trim()
     }
 
     get apiUrl() {
@@ -172,12 +187,12 @@ class Ehentai extends ComicSource {
     }
 
     getStarsFromPosition(position) {
+        // 空串/无分号时不能进入 while: position.length 为 0 时
+        // `i === position.length` 永远不成立 → 死循环卡死列表页
+        if (!position) return 0.5
         let i = 0;
-        while (position[i] !== ";") {
+        while (i < position.length && position[i] !== ";") {
             i++;
-            if (i === position.length) {
-                break;
-            }
         }
         switch (position.substring(0, i)) {
             case "background-position:0px -1px":
@@ -209,10 +224,21 @@ class Ehentai extends ComicSource {
         cookies.forEach((c) => {
             c.domain = '.exhentai.org'
         })
-        cookies.filter((item) => item.name !== 'igneous')
+        // 旧代码丢掉了 filter 的返回值, igneous 仍被带到 exhentai → 登录态无效
+        cookies = cookies.filter((item) => item.name !== 'igneous')
         Network.deleteCookies('https://exhentai.org')
         Network.setCookies('https://exhentai.org', cookies)
         throw `You may not have permission to access this page. Please check your network or try to login again.`
+    }
+
+    /**
+     * 未登录时 favorites.php / addfav 弹窗返回登录表单, 抛 Login expired 让 App 自动重登后重试
+     * @param body {string} - response body
+     */
+    assertLogged(body) {
+        if (typeof body === "string" && body.includes("act=Login&CODE=01")) {
+            throw "Login expired"
+        }
     }
 
     /**
@@ -222,13 +248,14 @@ class Ehentai extends ComicSource {
      * @returns {Promise<{comics: Comic[], next: string?}>}
      */
     async getGalleries(url, isLeaderBoard) {
+        // 未 await 时异常会变成未处理的 Promise rejection, 用 catch 兜住
         try {
-            this.checkEHEvent();
-        } catch (_) {}
+            this.checkEHEvent().catch(() => {});
+        } catch (_) { }
         let t = isLeaderBoard ? 1 : 0;
         let res
         try {
-            res = await Network.get(url, {});
+            res = await Network.get(url, this.webHeaders);
         }
         catch (e) {
             if(e.toString().toLowerCase().includes("redirect")) {
@@ -252,7 +279,7 @@ class Ehentai extends ComicSource {
         let galleries = [];
 
         // compact mode
-        for (let item of document.querySelectorAll("table.itg.gltc > tbody > tr")) {
+        for (let item of document.querySelectorAll("table.itg.gltc > tr, table.itg.gltc > tbody > tr")) {
             try {
                 let type = item.children[0 + t].children[0].text;
                 let time = item.children[1 + t].children[2].children[0].text;
@@ -324,7 +351,7 @@ class Ehentai extends ComicSource {
         }
 
         // Extended mode
-        for (let item of document.querySelectorAll("table.itg.glte > tbody > tr")) {
+        for (let item of document.querySelectorAll("table.itg.glte > tr, table.itg.glte > tbody > tr")) {
             try {
                 let title = item.querySelector("td.gl2e > div > a > div > div.glink")?.text ?? "Unknown";
                 let type = item.querySelector("td.gl2e > div > div.gl3e > div.cn")?.text ?? "Unknown";
@@ -353,7 +380,7 @@ class Ehentai extends ComicSource {
         }
 
         // minimal mode
-        for (let item of document.querySelectorAll("table.itg.gltm > tbody > tr")) {
+        for (let item of document.querySelectorAll("table.itg.gltm > tr, table.itg.gltm > tbody > tr")) {
             try {
                 let title = item.querySelector("td.gl3m > a > div.glink")?.text ?? "Unknown";
                 let type = item.querySelector("td.gl1m > div.cs")?.text ?? "Unknown";
@@ -438,13 +465,70 @@ class Ehentai extends ComicSource {
     category = {
         /// title of the category page, used to identify the page, it should be unique
         title: "ehentai",
-        parts: [],
+        parts: [
+            {
+                name: "Category",
+                type: "fixed",
+                // 与原站首页搜索栏 10 分类对应; param 为"只看该类"的 f_cats 排除掩码 (1023 - (1 << index))
+                categories: ["Misc", "Doujinshi", "Manga", "Artist CG", "Game CG", "Image Set", "Cosplay", "Asian Porn", "Non-H", "Western"],
+                itemType: "category",
+                categoryParams: ["1022", "1021", "1019", "1015", "1007", "991", "959", "895", "767", "511"],
+            },
+            {
+                name: "Language",
+                type: "fixed",
+                // 走 categoryComics.load, param 作为 f_search 关键字精确搜索
+                categories: ["Chinese", "English", "Japanese"],
+                itemType: "category",
+                categoryParams: ["language:chinese", "language:english", "language:japanese"],
+            },
+        ],
         // enable ranking page
         enableRankingPage: true,
     }
 
     /// category comic loading related
     categoryComics = {
+        /**
+         * 原站列表翻页是 next/prev token 制 (/?next=...), 不支持 ?page=N,
+         * 这里按顺序加载维护 next 链缓存 (key=category|param)。
+         * @param category {string}
+         * @param param {string?} - 纯数字为 f_cats 掩码, 否则为搜索关键字
+         * @param options {string[]} - options from optionList (本站分类无排序参数)
+         * @param page {number}
+         */
+        load: async (category, param, options, page) => {
+            page = page || 1;
+            if (!this._catNextCache) {
+                this._catNextCache = {};
+            }
+            let cacheKey = `${category}|${param}`;
+            let url;
+            if (page === 1 || !this._catNextCache[cacheKey]) {
+                if (/^\d+$/.test(param || "")) {
+                    url = `${this.baseUrl}/?f_cats=${param}`;
+                } else if (param) {
+                    url = `${this.baseUrl}/?f_search=${encodeURIComponent(param)}`;
+                } else {
+                    url = this.baseUrl;
+                }
+                this._catNextCache[cacheKey] = {};
+            } else {
+                url = this._catNextCache[cacheKey][page];
+                if (!url) {
+                    return { comics: [], maxPage: page };
+                }
+            }
+            let res = await this.getGalleries(url, false);
+            if (res.next) {
+                this._catNextCache[cacheKey][page + 1] = res.next;
+            }
+            return {
+                comics: res.comics,
+                // 原站不返回总数; 空页即停 (下一页无 next 时 comics 为空)
+                maxPage: res.next ? page + 1 : page,
+            };
+        },
         ranking: {
             // For a single option, use `-` to separate the value and text, left for value, right for text
             options: [
@@ -485,15 +569,35 @@ class Ehentai extends ComicSource {
          * @returns {Promise<{comics: Comic[], maxPage: number}>}
          */
         loadNext: async (keyword, options, next) => {
-            let category = JSON.parse(options[0]);
-            let stars = options[1];
-            let language = options[2];
-            let fcats = 1023
-            if (!Array.isArray(category)) {
-                category = [category];
+            // 各 App 版本把「多选/下拉」的未选值传成 null / "" / [] / "null" 都有可能，
+            // 统一成数组/字符串再判断，避免 JSON.parse("4") 这类非数组值抛错。
+            options = Array.isArray(options) ? options : (options == null ? [] : [options]);
+            let stars = options[1] || null;
+            let language = options[2] || null;
+            let expunged = options[3] || null;
+            let torrentOnly = options[4] || null;
+            let category = []
+            let rawCategory = options[0]
+            if (Array.isArray(rawCategory)) {
+                category = rawCategory
+            } else if (typeof rawCategory === "string" && rawCategory.trim() !== "" && rawCategory.trim() !== "null") {
+                try {
+                    let parsed = JSON.parse(rawCategory)
+                    category = Array.isArray(parsed) ? parsed : [parsed]
+                } catch (e) {
+                    // 兼容直接传单个分类编号的情况
+                    category = [rawCategory]
+                }
             }
-            for(let c of category) {
-                fcats -= 1 << Number(c)
+            // 默认全选(10 个分类), 仅在用户显式收窄时才累加排除掩码
+            let fcats = 1023
+            if (category.length > 0) {
+                for(let c of category) {
+                    let n = Number(c)
+                    if (!isNaN(n) && n >= 0 && n <= 9) {
+                        fcats -= 1 << n
+                    }
+                }
             }
             if(language && !keyword.includes("language:")) {
                 keyword += ` language:${language}`
@@ -504,6 +608,12 @@ class Ehentai extends ComicSource {
             }
             if(stars) {
                 url += `&f_srdd=${stars}`
+            }
+            if(expunged) {
+                url += `&f_sh=1`
+            }
+            if(torrentOnly) {
+                url += `&f_sto=1`
             }
             return this.getGalleries(next ?? url, false);
         },
@@ -537,11 +647,9 @@ class Ehentai extends ComicSource {
                 // For multi-select, there are multiple selected values or none. The `load` function will receive a json string which is an array of selected values
                 // For dropdown, there is one selected value at most. If no selected value, the `load` function will receive a null
                 type: "dropdown",
-                // For a single option, use `-` to separate the value and text, left for value, right for text
+                // 原站 f_srdd 仅支持 0(Any)/2/3/4/5, 无 1 (见 ehg_index.c.js 高级搜索)
                 options: [
                     "-<none>",
-                    "0-0",
-                    "1-1",
                     "2-2",
                     "3-3",
                     "4-4",
@@ -553,7 +661,6 @@ class Ehentai extends ComicSource {
             {
                 // type: select, multi-select, dropdown
                 type: "dropdown",
-                // For a single option, use `-` to separate the value and text, left for value, right for text
                 options: [
                     "-<none>",
                     "chinese-Chinese",
@@ -562,6 +669,24 @@ class Ehentai extends ComicSource {
                 ],
                 // option label
                 label: "Language",
+            },
+            {
+                type: "dropdown",
+                // 原站高级搜索 f_sh: Browse Expunged Galleries
+                options: [
+                    "-No",
+                    "1-Yes",
+                ],
+                label: "Expunged",
+            },
+            {
+                type: "dropdown",
+                // 原站高级搜索 f_sto: Require Gallery Torrent
+                options: [
+                    "-No",
+                    "1-Yes",
+                ],
+                label: "Torrents",
             },
         ],
 
@@ -622,12 +747,13 @@ class Ehentai extends ComicSource {
          */
         loadFolders: async (comicId) => {
             try {
-                this.checkEHEvent();
+                this.checkEHEvent().catch(() => {});
             } catch (_) {}
-            let res = await Network.get(`${this.baseUrl}/favorites.php`, {});
+            let res = await Network.get(`${this.baseUrl}/favorites.php`, this.webHeaders);
             if (res.status !== 200) {
                 throw `Invalid status code: ${res.status}`
             }
+            this.assertLogged(res.body);
             let document = new HtmlDocument(res.body);
             let folders = new Map();
             folders.set("-1", "All")
@@ -674,9 +800,10 @@ class Ehentai extends ComicSource {
          */
         loadInfo: async (id) => {
             try {
-                this.checkEHEvent();
+                this.checkEHEvent().catch(() => {});
             } catch (_) {}
             let res = await Network.get(id, {
+                ...this.webHeaders,
                 'cookie': 'nw=1'
             });
             if (res.status !== 200) {
@@ -713,22 +840,22 @@ class Ehentai extends ComicSource {
             }
 
             let tags = new Map();
-            for(let tr of document.querySelectorAll("div#taglist > table > tbody > tr")) {
+            for(let tr of document.querySelectorAll("div#taglist > table > tr, div#taglist > table > tbody > tr")) {
                 tags.set(
                     tr.children[0].text.substring(0, tr.children[0].text.length - 1),
-                    tr.children[1].children.map((e) =>
-                        e.children[0]
-                        .attributes["onclick"]
-                        .split(":")[1]
-                        .split("'")[0]
-                    )
+                    tr.children[1].children.map((e) => {
+                        let onclick = e.children[0]?.attributes["onclick"] ?? "";
+                        let tagMatch = /toggle_tagmenu\([^,]*,'([^']*)'/.exec(onclick);
+                        return tagMatch ? tagMatch[1] : onclick;
+                    })
                 )
             }
 
             let maxPage = "1"
             for(let element of document.querySelectorAll("td.gdt2")) {
                 if (element.text.includes("page")) {
-                    maxPage = element.text.match(/\d+/)[0];
+                    let m = element.text.match(/\d+/);
+                    maxPage = m ? m[0] : maxPage;
                 }
             }
 
@@ -747,8 +874,10 @@ class Ehentai extends ComicSource {
                 folder = (Number(position-2) / 19).toString()
             }
 
-            let coverPath = document.querySelector("div#gleft > div#gd1 > div").attributes["style"];
-            coverPath = RegExp("https?://([-a-zA-Z0-9.]+(/\\S*)?\\.(?:jpg|jpeg|gif|png|webp))").exec(coverPath)[0];
+            let coverPath = document.querySelector("div#gleft > div#gd1 > div")?.attributes["style"] ?? "";
+            // 封面 style 里没图(改版/占位图)时 exec 返回 null, 直接取 [0] 会让整个详情页失败
+            let coverMatch = RegExp("https?://([-a-zA-Z0-9.]+(/\\S*)?\\.(?:jpg|jpeg|gif|png|webp))").exec(coverPath);
+            coverPath = coverMatch ? coverMatch[0] : "";
 
             let uploader = document.getElementById("gdn")?.children[0]?.text
 
@@ -760,10 +889,41 @@ class Ehentai extends ComicSource {
             if (uploader) {
                 tags.set("uploader", [uploader]);
             }
+
+            // Parent 画廊 (旧版/被顶替版本), gdd 表 Parent 行链接
+            let parentLink = null;
+            for (let a of document.querySelectorAll("div#gdd a")) {
+                let href = a.attributes["href"] || "";
+                if (href.includes("/g/")) {
+                    parentLink = href;
+                    break;
+                }
+            }
+            if (parentLink) {
+                let pm = RegExp("/g/(\\d+)/").exec(parentLink);
+                tags.set("Parent", [pm ? pm[1] : parentLink]);
+            }
+
+            // 文件大小 / 被收藏次数拼成简介 (原站 gdd 表)
+            let descParts = [];
+            for (let td of document.querySelectorAll("div#gdd td.gdt2")) {
+                if (/\b(KiB|MiB|GiB|TiB)\b/.test(td.text)) {
+                    descParts.push(td.text.trim());
+                    break;
+                }
+            }
+            let favCount = document.getElementById("favcount")?.text?.trim();
+            if (favCount) {
+                descParts.push(`Favorited ${favCount}`);
+            }
             
-            let time = document.querySelector("div#gdd > table > tbody > tr > td.gdt2").text
+            let time = document.querySelector("div#gdd > table > tr > td.gdt2, div#gdd > table > tbody > tr > td.gdt2")?.text ?? ""
 
             let script = document.querySelectorAll("script").find((e) => e.text.includes("var token"));
+            // 登录页/警告页/改版页没有这段 script, 直接取 text 会抛 TypeError
+            if (!script) {
+                throw "Failed to parse gallery detail: token script not found"
+            }
             let reg = RegExp("var\\s+(\\w+)\\s*=\\s*(.*?);", "g");
             let variables = new Map();
             for(let match of script.text.matchAll(reg)) {
@@ -789,13 +949,19 @@ class Ehentai extends ComicSource {
                // uploader: uploader,
                 uploadTime: time,
                 url: id,
+                description: descParts.join(" | ") || undefined,
                 comments: comments.comments,
             })
+
+            // A gallery is read as a single chapter.
+            let chapters = new Map();
+            chapters.set("1", title ?? "Default");
+            comic.chapters = chapters
 
             comic.folder = folder
             comic.token = variables.get("token")
             this.apikey = variables.get("apikey")
-            if(this.apikey[0] === '"') {
+            if (typeof this.apikey === "string" && this.apikey[0] === '"') {
                 this.apikey = this.apikey.substring(1, this.apikey.length - 1)
             }
             this.uid = variables.get("apiuid")
@@ -816,6 +982,7 @@ class Ehentai extends ComicSource {
                 url += `?p=${next}`
             }
             let res = await Network.get(url, {
+                ...this.webHeaders,
                 'cache-time': 'long',
                 'prevent-parallel': 'true',
                 'cookie': 'nw=1'
@@ -909,6 +1076,7 @@ class Ehentai extends ComicSource {
 
         getKey: async (url) => {
             let res = await Network.get(url, {
+                ...this.webHeaders,
                 'cache-time': 'long',
                 'prevent-parallel': 'true',
             })
@@ -1004,7 +1172,11 @@ class Ehentai extends ComicSource {
                     })
                     let json = JSON.parse(res.body)
                     let i6 = json.i6
-                    let reg = RegExp("nl\\('(.+?)'\\)").exec(i6)
+                    let reg = RegExp("nl\\('(.+?)'\\)").exec(i6 ?? "")
+                    // 配额/错误页的 i6 里没有 nl('...'), 取 [1] 会抛 TypeError
+                    if (!reg) {
+                        throw "Failed to parse image page (quota exceeded or unexpected response)"
+                    }
                     nl = reg[1]
                     let image = json.i3
                     image = image.substring(image.indexOf("src=\"") + 5, image.indexOf("\" style"))
@@ -1065,7 +1237,9 @@ class Ehentai extends ComicSource {
                 if(isNaN(score)) {
                     score = null
                 }
-                let id = c.previousElementSibling?.attributes['name']?.match(/\d+/)[0] ?? '0'
+                // `?.match(...)[0]` 只保护到 match 之前: match 为 null 时 [0] 仍会抛 TypeError
+                let idMatch = c.previousElementSibling?.attributes['name']?.match(/\d+/)
+                let id = idMatch ? idMatch[0] : '0'
                 let isUp = c.querySelector(`a#comment_vote_up_${id}`)?.attributes['style']?.length > 0
                 let isDown = c.querySelector(`a#comment_vote_down_${id}`)?.attributes['style']?.length > 0
 
@@ -1166,7 +1340,7 @@ class Ehentai extends ComicSource {
                 let urlParseResult = this.parseUrl(cid)
                 let gid = urlParseResult.id
                 let token = urlParseResult.token
-                let res = await Network.get(`${this.baseUrl}/archiver.php?gid=${gid}&token=${token}`, {})
+                let res = await Network.get(`${this.baseUrl}/archiver.php?gid=${gid}&token=${token}`, this.webHeaders)
                 if(res.status !== 200) {
                     throw `Invalid status code: ${res.status}`
                 }
@@ -1365,11 +1539,20 @@ class Ehentai extends ComicSource {
         onClickTag: (namespace, tag) => {
             if (namespace == "Category") {
                 const categories = ["misc", "doujinshi", "manga", "artist cg", "game cg", "image set", "cosplay", "asian porn", "non-h", "western"];
+                let index = categories.indexOf(tag.toLowerCase());
+                if (index < 0) {
+                    return { action: 'search', keyword: tag, param: null };
+                }
+                // f_cats 是"排除掩码": 只看该类 = 排除其余 9 类
+                let others = [];
+                for (let i = 0; i < categories.length; i++) {
+                    if (i !== index) others.push(i.toString());
+                }
                 return {
                     page: "search",
                     attributes: {
                         'keyword': "",
-                        'options': [categories.indexOf(tag.toLowerCase()).toString(), "", ""]
+                        'options': [JSON.stringify(others), "", ""]
                     }
                 };
             }
@@ -1484,6 +1667,10 @@ class Ehentai extends ComicSource {
             "Category": "分类",
             "Min Stars": "最少星星",
             "Language": "语言",
+            "Expunged": "已删除画廊",
+            "Torrents": "仅有种子",
+            "No": "否",
+            "Yes": "是",
             "H@H Original": "H@H 原版",
             "H@H 800x": "H@H 800x",
             "H@H 1280x": "H@H 1280x", 
@@ -1521,6 +1708,10 @@ class Ehentai extends ComicSource {
             "Category": "分類",
             "Min Stars": "最少星星",
             "Language": "語言",
+            "Expunged": "已刪除畫廊",
+            "Torrents": "僅有種子",
+            "No": "否",
+            "Yes": "是",
             "H@H Original": "H@H 原版",
             "H@H 800x": "H@H 800x",
             "H@H 1280x": "H@H 1280x",

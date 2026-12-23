@@ -53,7 +53,7 @@
 class Wnacg extends ComicSource {
     name = "紳士漫畫"
     key = "wnacg"
-    version = "2.0.2"
+    version = "2.0.3"
     minAppVersion = "1.6.0"
     url = "https://cdn.jsdelivr.net/gh/senran-N/venera-configs@main/wnacg.js"
 
@@ -556,29 +556,123 @@ class Wnacg extends ComicSource {
         }
     }
 
+    /**
+     * 登录 Cookie 使用的域名，同时覆盖裸域名和 www，例如 ".wnacg.com"
+     * @param url {string}
+     * @returns {string}
+     */
+    getCookieDomain(url) {
+        let host = url.match(/^https?:\/\/([^\/]+)/)[1]
+        return "." + host.replace(/^www\./, "")
+    }
+
+    /**
+     * 清除站点（裸域名和 www）下的所有 Cookie
+     * @param url {string}
+     */
+    clearLoginCookies(url) {
+        let domain = this.getCookieDomain(url)
+        Network.deleteCookies(`https://${domain.substring(1)}`)
+        Network.deleteCookies(`https://www${domain}`)
+    }
+
+    /**
+     * 用给定的 Cookie 替换站点的登录 Cookie。
+     * 必须先清除旧 Cookie：App 保存 Cookie 时若已存在同名 Cookie，会沿用旧 Cookie 的域名
+     * @param url {string}
+     * @param cookies {{name: string, value: string}[]}
+     */
+    setLoginCookies(url, cookies) {
+        let domain = this.getCookieDomain(url)
+        this.clearLoginCookies(url)
+        Network.setCookies(`https://${domain.substring(1)}`, cookies.map((c) => new Cookie({
+            name: c.name,
+            value: c.value,
+            domain: domain
+        })))
+    }
+
+    /**
+     * 检查当前域名下是否已登录：未登录时收藏夹页面会跳转到登录页
+     * @returns {Promise<boolean>}
+     */
+    async checkLogin() {
+        let res = await Network.get(`${this.baseUrl}/users-addfav-id-210814.html`, {})
+        return res.status === 200 && !res.body.includes("login_form")
+    }
+
     // ============================== 賬號 ==============================
 
     account = {
-        login: async (account, pwd) => {
-            let res = await this._request("post", "/users-check_login.html", {
-                headers: { "content-type": "application/x-www-form-urlencoded" },
-                data: `normal=1&login_name=${encodeURIComponent(account)}&login_pass=${encodeURIComponent(pwd)}&remember_pass=1`,
-                // 寫操作不能跨鏡像重試, 否則會把帳密重複提交給多個鏡像
-                noFailover: true,
-            })
-            if (res.status !== 200) throw `Login failed (HTTP ${res.status})`
-            let json = this._tryJson(res.body)
-            if (json) {
-                if (json.ret === true) return "ok"
-                let msg = this._stripTags(String(json.html || json.msg || ""))
-                throw msg || "Login failed"
-            }
-            if (res.body.indexOf("登錄成功") >= 0 || res.body.indexOf("登录成功") >= 0) return "ok"
-            throw "Login failed"
+        /**
+         * 网页登录。登录页有滑块验证码，无法直接用账号密码登录。
+         * App 在加载漫画源时就读取登录页地址（早于获取域名列表），因此固定使用主站
+         */
+        loginWithWebview: {
+            url: "https://www.wnacg.com/users-login.html",
+            /**
+             * check login status
+             * @param url {string} - current url
+             * @param title {string} - current title
+             * @returns {boolean} - return true if login success
+             */
+            checkStatus: (url, title) => {
+                // 登录通过 ajax 提交，成功后离开登录/注册页即视为登录完成
+                return /^https?:\/\/(www\.)?wnacg\.com(\/|$)/.test(url)
+                    && !/users-(login|reg|getpass|check_login)|cdn-cgi/.test(url)
+            },
+            onLoginSuccess: async () => {
+                // App 按当前页面的主机名（www.wnacg.com）保存 Cookie，
+                // 改为 ".wnacg.com" 以覆盖裸域名，并复制到当前选择的镜像域名
+                let cookies = await Network.getCookies("https://www.wnacg.com") ?? []
+                this.setLoginCookies("https://www.wnacg.com", cookies)
+                try {
+                    if (this.getCookieDomain(this.baseUrl) !== ".wnacg.com") {
+                        this.setLoginCookies(this.baseUrl, cookies)
+                    }
+                } catch (e) {
+                    // 未选择可用域名
+                }
+            },
+        },
+
+        loginWithCookies: {
+            fields: [
+                "Cookie",
+            ],
+            /**
+             * 粘贴浏览器中该站点的完整 Cookie，例如 "a=1; b=2"
+             * @param values {string[]} - same order as `fields`
+             * @returns {Promise<boolean>}
+             */
+            validate: async (values) => {
+                let text = (values[0] ?? "").trim().replace(/^cookie:\s*/i, "")
+                let cookies = []
+                for (let part of text.split(";")) {
+                    let index = part.indexOf("=")
+                    if (index <= 0) {
+                        continue
+                    }
+                    cookies.push({
+                        name: part.substring(0, index).trim(),
+                        value: part.substring(index + 1).trim()
+                    })
+                }
+                if (cookies.length === 0) {
+                    return false
+                }
+                this.setLoginCookies(this.baseUrl, cookies)
+                return await this.checkLogin()
+            },
         },
 
         logout: () => {
-            try { Network.deleteCookies(this.baseUrl) } catch (e) { /* ignore */ }
+            this.clearLoginCookies("https://www.wnacg.com")
+            try {
+                this.clearLoginCookies(this.baseUrl)
+            } catch (e) {
+                // 未选择可用域名
+            }
         },
 
         registerWebsite: "https://www.wnacg.com/users-reg.html",
@@ -1195,6 +1289,9 @@ class Wnacg extends ComicSource {
                 if (code) tags.set("編號", [code])
                 let tagList = []
                 for (let a of doc.querySelectorAll("a.tagshow")) {
+                    // 合集页复用 a.tagshow 渲染章节块，带 data-chid 或 -aid- 链接的是章节而非标签
+                    let attrs = a.attributes || {}
+                    if (attrs["data-chid"] || /-aid-/.test(attrs["href"] || "")) continue
                     let t = this._clean(a.text)
                     if (t) tagList.push(t)
                 }
@@ -1218,14 +1315,17 @@ class Wnacg extends ComicSource {
                     doc.querySelector("div.uwuinfo a p")
                 let uploader = upEl ? this._clean(upEl.text) : ""
 
-                // 章節：原站多為單畫廊；若頁面出現其他 aid 連結則視為章節列表
+                // 章節：原站多為單畫廊；合集頁的章節塊為 a.tagshow[data-chid] 或其他 -aid- 連結
                 let chapters = new Map()
-                for (let a of doc.querySelectorAll("div.userwrap a[href*='-aid-']")) {
-                    let cid = this._aid(a.attributes["href"])
+                for (let a of doc.querySelectorAll("div.userwrap a[href*='-aid-'], a.tagshow[data-chid]")) {
+                    let attrs = a.attributes || {}
+                    let href = attrs["href"] || ""
+                    if (/-rec/.test(href)) continue
+                    let cid = this._aid(href) || attrs["data-chid"]
                     if (!cid || cid === String(id)) continue
                     let t = this._clean(a.text)
                     if (!t) continue
-                    chapters.set(cid, t)
+                    chapters.set(String(cid), t)
                 }
                 if (chapters.size === 0) chapters.set(String(id), title)
 

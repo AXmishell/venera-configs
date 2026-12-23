@@ -36,7 +36,7 @@
     "name": "包子漫画",
     "fileName": "baozi.js",
     "key": "baozi",
-    "version": "1.1.9",
+    "version": "1.1.10",
     "description": "连载国漫/汉化秒更免登录：修复章节正文图片解析，扩充活跃CDN节点"
   },
   {
@@ -50,28 +50,28 @@
     "name": "nhentai",
     "fileName": "nhentai.js",
     "key": "nhentai",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "description": "热门单本同人志：适配官方 v2 嵌套 JSON 结构，单本画廊切章注入与60s防限频缓存"
   },
   {
     "name": "紳士漫畫",
     "fileName": "wnacg.js",
     "key": "wnacg",
-    "version": "2.0.2",
+    "version": "2.0.3",
     "description": "紳士漫畫：修复移动端UA选择器崩溃，支持标题作者/社团提取与4重搜索排序"
   },
   {
     "name": "E-Hentai",
     "fileName": "ehentai.js",
     "key": "ehentai",
-    "version": "1.2.5",
+    "version": "1.2.6",
     "description": "国际顶级同人画廊：修复非标准 DOM 空列表崩溃与 taglist 解析，注入防封请求头"
   },
   {
     "name": "禁漫天堂",
     "fileName": "jm.js",
     "key": "jm",
-    "version": "1.4.4",
+    "version": "1.4.5",
     "description": "18comic核心站：支持官方5条线路自动故障转移、12h域名缓存与打乱算法对齐"
   },
   {

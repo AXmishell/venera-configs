@@ -47,7 +47,7 @@ class Nhentai extends ComicSource {
 
     key = "nhentai"
 
-    version = "2.0.0"
+    version = "2.0.1"
 
     minAppVersion = "1.0.0"
 
@@ -323,6 +323,54 @@ class Nhentai extends ComicSource {
         },
     }
 
+    mapSuggestionNamespace(rawNamespace) {
+        const raw = String(rawNamespace || "").trim().toLowerCase();
+        switch (raw) {
+            case "artist":
+            case "artists":
+                return "artist";
+            case "parody":
+            case "parodies":
+                return "parody";
+            case "character":
+            case "characters":
+                return "character";
+            case "group":
+            case "groups":
+                return "group";
+            case "language":
+            case "languages":
+                return "language";
+            case "category":
+            case "categories":
+                return "category";
+            case "female":
+            case "male":
+            case "mixed":
+            case "other":
+            case "cosplayer":
+            case "tag":
+            case "tags":
+            default:
+                return "tag";
+        }
+    }
+
+    formatTagSuggestion(namespace, tag) {
+        const ns = this.mapSuggestionNamespace(namespace);
+        let val = String(tag || "").trim();
+        if (
+            (val.startsWith('"') && val.endsWith('"')) ||
+            (val.startsWith("'") && val.endsWith("'"))
+        ) {
+            val = val.slice(1, -1).trim();
+        }
+        val = val.replace(/\$$/, "").replace(/"/g, "").trim();
+        if (!val) return "";
+        const formatted = /\s/.test(val) ? `"${val}"` : val;
+        return `${ns}:${formatted}`;
+    }
+
     search = {
         load: async (keyword, options, page) => {
             const sort = this.normalizeSort(options && options[0]);
@@ -340,7 +388,10 @@ class Nhentai extends ComicSource {
                 ],
             },
         ],
-        enableTagsSuggestions: false,
+        enableTagsSuggestions: true,
+        onTagSuggestionSelected: (namespace, tag) => {
+            return this.formatTagSuggestion(namespace, tag);
+        },
     }
 
     comic = {

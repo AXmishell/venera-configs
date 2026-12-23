@@ -116,7 +116,7 @@ class Goda extends ComicSource {
   // 源唯一标识
   key = "goda"
 
-  version = "1.2.1"
+  version = "1.2.2"
 
   minAppVersion = "1.4.0"
 
@@ -127,7 +127,7 @@ class Goda extends ComicSource {
     domains: {
       title: "域名",
       type: "input",
-      default: "godamh.com"
+      default: "m.g-mh.org"
     },
     api: {
       title: "API域名",

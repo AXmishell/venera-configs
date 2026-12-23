@@ -116,7 +116,7 @@ class Goda extends ComicSource {
   // 源唯一标识
   key = "goda"
 
-  version = "1.2.2"
+  version = "1.2.3"
 
   minAppVersion = "1.4.0"
 
@@ -155,7 +155,10 @@ class Goda extends ComicSource {
 
   get headers() {
     return {
-      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:144.0) Gecko/20100101 Firefox/144.0",
+      // 不能使用 Firefox UA：m.g-mh.org 的 Cloudflare 会对 Firefox UA 返回 403 验证页
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+      "Accept-Language": "zh-CN,zh;q=0.9",
       "Referer": this.baseUrl
     };
   }

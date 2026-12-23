@@ -7,6 +7,12 @@
         "description": "章节图片按封面目录探测，遇到加载不动的问题，在栗子APP看广告解除限制"
     },
     {
+        "name": "GoDa漫画",
+        "fileName": "goda.js",
+        "key": "goda",
+        "version": "1.2.3"
+    },
+    {
         "name": "拷贝漫画",
         "fileName": "copy_manga.js",
         "key": "copy_manga",
@@ -146,12 +152,6 @@
         "fileName": "ccc.js",
         "key": "ccc",
         "version": "1.0.1"
-    },
-    {
-        "name": "GoDa漫画",
-        "fileName": "goda.js",
-        "key": "goda",
-        "version": "1.2.2"
     },
     {
         "name": "18漫画",
@@ -407,5 +407,53 @@
         "key": "manga18fx",
         "version": "1.0.2",
         "description": "需要梯子，18+"
+    },
+    {
+        "name": "哔哩哔哩漫画",
+        "fileName": "bilibili_manga.js",
+        "key": "bilibili_manga",
+        "version": "1.0.0",
+        "description": "官方平台，部分章节需付费/登录"
+    },
+    {
+        "name": "动漫之家",
+        "fileName": "dmzj.js",
+        "key": "dmzj",
+        "version": "1.0.0",
+        "description": "接口可能受网络/地区限制"
+    },
+    {
+        "name": "Kmoe",
+        "fileName": "koxmoe.js",
+        "key": "koxmoe",
+        "version": "1.0.0",
+        "description": "仅支持浏览/检索，在线阅读需在网页端下载"
+    },
+    {
+        "name": "百漫屋",
+        "fileName": "baimanwu.js",
+        "key": "baimanwu",
+        "version": "1.0.0",
+        "description": "站点可能有跳转验证"
+    },
+    {
+        "name": "漫本",
+        "fileName": "manben.js",
+        "key": "manben",
+        "version": "1.0.0"
+    },
+    {
+        "name": "大树漫画",
+        "fileName": "dashuhuwai.js",
+        "key": "dashuhuwai",
+        "version": "1.0.0",
+        "description": "原域名已迁移至 dashumanhua.com"
+    },
+    {
+        "name": "腾讯动漫",
+        "fileName": "tencentmh.js",
+        "key": "tencentmh",
+        "version": "1.0.0",
+        "description": "VIP/付费章节仅试读"
     }
 ]
